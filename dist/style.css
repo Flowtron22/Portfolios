@@ -462,6 +462,44 @@
 .role-responsibilities li+li{margin-top:6px}
 @media print{.role-responsibilities{color:#333}}
 
+.cv-document .page-head h1 span{display:block;font-size:.56em}
+.cv-document .cv-actions{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 30px}
+.cv-document .cv-actions .button{margin:0}
+.cv-career>h2,.cv-selected-work h2,.cv-expertise h2{margin:0 0 18px}
+.cv-role-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px}
+.cv-role-heading h3,.cv-work-group h3{color:var(--ink);margin:0 0 8px}
+.cv-period{font-size:14px;color:var(--accent)}
+.cv-work-group+.cv-work-group{margin-top:18px}
+.cv-document .cv-contact a{overflow-wrap:anywhere}
+
+@media print{
+  @page cv{size:A4;margin:14mm 17mm}
+  html:has(.cv-document){background:#fff;color-scheme:light}
+  .cv-document{
+    page:cv;
+    --ink:#10141a;--muted:#292f35;--line:#c9ced3;--accent:#254b42;
+    font:10pt/1.36 Arial,sans-serif;
+  }
+  .cv-document .page-head{padding:0 0 9pt;border-bottom:1pt solid var(--line)}
+  .cv-document .page-head h1{font:700 21pt/1.12 Arial,sans-serif;letter-spacing:normal}
+  .cv-document .page-head h1 span{display:inline;font-size:inherit}
+  .cv-document .page-head p{margin-top:5pt;font-size:10pt}
+  .cv-document .cv-layout{display:block;padding:0}
+  .cv-document .cv-aside{padding:0 0 9pt}
+  .cv-document .cv-aside p{margin:5pt 0}
+  .cv-document .cv-contact br{display:none}
+  .cv-document .cv-contact a::before{content:" · "}
+  .cv-document h2,.cv-document .cv-aside h2{font:700 12pt/1.2 Arial,sans-serif;margin:8pt 0 4pt;break-after:avoid}
+  .cv-document h3{font:700 10pt/1.2 Arial,sans-serif;margin:0;break-after:avoid}
+  .cv-document p,.cv-document ul{font-size:inherit;line-height:inherit}
+  .cv-document .experience{margin:0 0 7pt;padding:0 0 6pt}
+  .cv-document .experience ul{margin:3pt 0 0;padding-left:14pt;line-height:inherit}
+  .cv-period{font-size:9pt}
+  .cv-document .cv-selected-work{break-inside:auto}
+  .cv-work-group{break-inside:avoid}
+  .cv-work-group+.cv-work-group{margin-top:6pt}
+}
+
 .featured-image{background:#0d120e}
 .featured-image img,.thumb img[width][height]{object-fit:contain}
 .detail-image[width][height]{height:auto;min-height:0;object-fit:contain;background:#0d120e}
