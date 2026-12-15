@@ -134,9 +134,7 @@ function createMenu(host) {
   camera.position.z = 8;
   const geometry = new T.BoxGeometry(2.65, 2.65, 2.65);
   const textures = Array.from({length: 6}, (_, index) => makeFaceTexture(faceDestinations.get(index)));
-  const highlightedTextures = new Map(destinations.map(destination => [
-    destination.material, makeFaceTexture(destination, true)
-  ]));
+  const highlightedTextures = new Map();
   const materials = textures.map(map => new T.MeshBasicMaterial({map}));
   const cube = new T.Mesh(geometry, materials);
   const pitch = Math.atan(1 / Math.sqrt(2));
@@ -149,13 +147,16 @@ function createMenu(host) {
   const ray = new T.Raycaster();
   const pointer = new T.Vector2();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let drag, frame, highlighted, selected = 0;
+  let drag, frame, highlighted, selected = 0, ready = false, disposed = false;
 
   function highlight(destination) {
     const index = destination?.material;
     if (index === highlighted) return;
     if (highlighted !== undefined) materials[highlighted].map = textures[highlighted];
-    if (index !== undefined) materials[index].map = highlightedTextures.get(index);
+    if (index !== undefined) {
+      if (!highlightedTextures.has(index)) highlightedTextures.set(index, makeFaceTexture(destination, true));
+      materials[index].map = highlightedTextures.get(index);
+    }
     highlighted = index;
     requestDraw();
   }
@@ -228,7 +229,7 @@ function createMenu(host) {
     requestDraw();
   }
   function requestDraw() {
-    if (frame === undefined) frame = requestAnimationFrame(draw);
+    if (ready && frame === undefined) frame = requestAnimationFrame(draw);
   }
   function draw() {
     frame = undefined;
@@ -261,18 +262,27 @@ function createMenu(host) {
     pointerleave: clearHighlight, blur: clearHighlight, keydown
   };
   for (const [event, handler] of Object.entries(listeners)) stage.addEventListener(event, handler);
-  host.classList.add('ready');
-  requestDraw();
+  const warmed = renderer.compileAsync(scene, camera).catch(error => {
+    console.warn('Using normal shader initialization', error);
+  }).then(() => {
+    if (disposed) return;
+    ready = true;
+    host.classList.add('ready');
+    requestDraw();
+  });
 
   return () => {
+    disposed = true;
     cancelAnimationFrame(frame);
     observer.disconnect();
     for (const [event, handler] of Object.entries(listeners)) stage.removeEventListener(event, handler);
-    geometry.dispose();
-    for (const texture of [...textures, ...highlightedTextures.values()]) texture.dispose();
-    for (const material of materials) material.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss();
+    warmed.then(() => {
+      geometry.dispose();
+      for (const texture of [...textures, ...highlightedTextures.values()]) texture.dispose();
+      for (const material of materials) material.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    });
   };
 }
 

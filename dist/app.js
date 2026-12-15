@@ -1,17 +1,8 @@
-import {cv} from './cv.js';
-import {libraryEntryCount,libraryPage,loadLibraryArticle} from './design.js';
-import {initShuffleBagDemo} from './shufflebag-demo.js';
-import {initLootTableDemo} from './loot-table-demo.js';
-import {initArmorDemo} from './armor-demo.js';
-import {initArmorSurvivalDemo} from './armor-survival-demo.js';
-import {initGameFeelDemo} from './game-feel-demo.js';
-import {initMatsunoArticle} from './design-matsuno-interactions.js';
-import {initMobaScaling} from './moba-scaling-demos.js';
-import {gameplaySystems} from './candlesan.js';
+import {libraryEntryCount} from './library-count.js';
 import {artworks} from './art.js';
 import {artCards,artViewer,initArtViewer} from './art-gallery.js';
 import {pandora} from './pandora.js';
-import {workMedia} from './work-media.js';
+let workMedia, library, routeVersion = 0;
 const projects=[
  pandora,
  {
@@ -88,7 +79,7 @@ function workProjectCredits(items) {
   }).join('')}</ul>`;
 }
 const roleDetails=(roles, credits=projectCredits)=>roles.map(r=>'<section class="company-role">'+(r.period?'<time>'+r.period+'</time>':'')+'<h3>'+r.title+'</h3>'+(r.summary?'<p>'+r.summary+'</p>':'')+(r.responsibilities?.length?'<ul class="role-responsibilities">'+r.responsibilities.map(item=>'<li>'+item+'</li>').join('')+'</ul>':'')+credits(r.projects)+'</section>').join('');
-function home(){return `<section class="hero"><div class="hero-copy"><div class="hero-identity"><img src="assets/ahmad-fadzil.png" alt="Portrait of Ahmad Fadzil" width="200" height="200" fetchpriority="high" decoding="async"></div><h1><span class="hero-desktop-title">Design <br><em>direction &</em> <br><em>development.</em></span><span class="hero-mobile-title">Design <em>Direction</em> <em>Development</em></span></h1><p>I develop gameplay concepts, direct visual production and coordinate multidisciplinary teams.</p></div><div class="scene-shell cube-shell" id="scene" role="region" aria-label="Portfolio navigation"><nav class="cube-fallback" aria-label="Portfolio sections"><a class="button" href="#/solo/art">Art</a><a class="button" href="#/solo/games">Games</a><a class="button" href="#/solo/library">Design</a><a class="button" href="#/cv">CV</a><a class="button" href="#/contact">Contact</a></nav></div></section>
+function home(){return `<section class="hero"><div class="hero-copy"><div class="hero-identity"><img src="assets/ahmad-fadzil.webp" alt="Portrait of Ahmad Fadzil" width="200" height="200" fetchpriority="high" decoding="async"></div><h1><span class="hero-desktop-title">Design <br><em>direction &</em> <br><em>development.</em></span><span class="hero-mobile-title">Design <em>Direction</em> <em>Development</em></span></h1><p>I develop gameplay concepts, direct visual production and coordinate multidisciplinary teams.</p></div><div class="scene-shell cube-shell" id="scene" role="region" aria-label="Portfolio navigation"><nav class="cube-fallback" aria-label="Portfolio sections"><a class="button" href="#/solo/art">Art</a><a class="button" href="#/solo/games">Games</a><a class="button" href="#/solo/library">Design</a><a class="button" href="#/cv">CV</a><a class="button" href="#/contact">Contact</a></nav></div></section>
  <section class="section"><div class="section-heading"><div><span class="eyebrow">Background</span><h2>Experience</h2></div><a class="text-link" href="#/cv">Read my experience</a></div><div class="leadership"><p>I founded Ureka Games to develop independent games and build playable prototypes. At Todak Studios, I set creative direction for Mastra Battle Arena before moving into production management. Earlier roles at Virtuos, Studio Kamii and Animonsta developed my experience in technical art and asset production.</p><div class="principles"><div><h3>Creative direction</h3><p>Narrative, world-building, visual direction, and audio style for Mastra Battle Arena, plus hands-on Live Ops design for online games.</p></div><div><h3>Technical art</h3><p>I led technical art direction at Todak Studios and Studio Kamii and worked in commercial co-development at Virtuos. I set performance benchmarks and technical limits for target platforms and guide art and engineering teams in meeting them.</p></div><div><h3>Production management</h3><p>I plan milestones, allocate resources, track delivery risks, and organize structured playtests. I coordinate deliverables for the open beta build, monthly events, and exhibitions.</p></div></div></div><div class="credit-line"><span>Ureka Games</span><span>Todak Studios</span><span>Virtuos Kuala Lumpur</span><span>Studio Kamii</span><span>Animonsta</span></div></section>
  <section class="section"><div class="section-heading"><h2>Featured Project</h2><a class="text-link" href="#/solo/games">Explore all projects</a></div><article class="featured"><a class="featured-image" href="#/project/${pandora.id}">${projectImage(pandora, 'loading="lazy"')}</a><div class="featured-copy"><div class="tags"><span class="tag">${pandora.type}</span><span class="tag">${pandora.status}</span></div><h3>${pandora.name}</h3><p>${pandora.intro}</p>${button('#/project/'+pandora.id,'Explore PANDORA')}</div></article></section>
  <section class="section cta"><div><h2>Discuss a project</h2><p>For creative direction, game development and production enquiries.</p></div>${button('#/contact','Contact me',true)}</section>`;}
@@ -108,13 +99,13 @@ function solo(section = 'art', subsection, slug) {
   </nav>`;
 
   if (active === 'library') {
-    if (subsection === 'candlesan' && (!slug || gameplaySystems.some(article => article.slug === slug))) {
+    if (subsection === 'candlesan' && (!slug || library.gameplaySystems.some(article => article.slug === slug))) {
       const destination = slug ? `#/solo/library/${slug}` : '#/solo/library';
       history.replaceState(history.state, '', destination);
       subsection = slug;
       slug = undefined;
     }
-    return `<section class="page-content solo-page">${tabs}${libraryPage(subsection, slug)}</section>`;
+    return `<section class="page-content solo-page">${tabs}${library.libraryPage(subsection, slug)}</section>`;
   }
 
   const {title, description} = pages[active];
@@ -177,19 +168,29 @@ function project(id) {
 function contact(){return `<section class="contact"><h1>Contact</h1><p>For roles, collaborations and project enquiries, contact me by email.</p><a class="contact-email" href="mailto:ahmadfadzil22@gmail.com">ahmadfadzil22@gmail.com</a><div class="contact-links"><a class="text-link" href="assets/Ahmad-Fadzil-CV.pdf" download>Download CV</a><a class="text-link" href="#/solo/games">Games</a></div></section>`;}
 function missing(){return `<section class="error"><span class="eyebrow">Page not found</span><h1>Page not found.</h1>${button('#/','Return to overview',true)}</section>`;}
 let cleanup;
-async function render(){cleanup?.();cleanup=null;const [route]=(location.hash.slice(1)||'/').split('?');const parts=route.split('/').filter(Boolean);const page=parts[0]||'home';main.innerHTML=({home,work,solo:()=>solo(parts[1],parts[2],parts[3]),cv,contact}[page]||(()=>page==='project'?project(parts[1]):missing()))();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(page==='project'?'solo':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=`${page==='home'?'Game Direction & Creative Leadership':page==='project'?(projects.find(p=>p.id===parts[1])?.name||'Project'):({work:'Work',solo:isLibrary(parts[1])?'Design':parts[1]==='games'?'Solo Dev':parts[1]==='system'?'System':'Art',cv:'CV',contact:'Contact'}[page]||'Page not found')} — Ahmad Fadzil`;window.scrollTo(0,0);document.getElementById('print-cv')?.addEventListener('click',()=>window.print());
+async function render(){const [route]=(location.hash.slice(1)||'/').split('?');const parts=route.split('/').filter(Boolean);const page=parts[0]||'home';
+  const version = ++routeVersion;
+  let cv;
+  try {
+    if (page === 'cv') ({cv} = await import('./cv.js'));
+    if (page === 'work') ({workMedia} = await import('./work-media.js'));
+    if (page === 'solo' && isLibrary(parts[1])) library = await import('./library-route.js');
+  } catch (error) {
+    if (version !== routeVersion) return;
+    cleanup?.();cleanup=null;
+    console.error(error);
+    main.innerHTML = '<section class="error"><h1>Could not load this page</h1><button class="button">Retry</button></section>';
+    main.querySelector('button').onclick = render;
+    return;
+  }
+  if (version !== routeVersion) return;
+  cleanup?.();cleanup=null;
+  main.innerHTML=({home,work,solo:()=>solo(parts[1],parts[2],parts[3]),cv,contact}[page]||(()=>page==='project'?project(parts[1]):missing()))();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(page==='project'?'solo':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=`${page==='home'?'Game Direction & Creative Leadership':page==='project'?(projects.find(p=>p.id===parts[1])?.name||'Project'):({work:'Work',solo:isLibrary(parts[1])?'Design':parts[1]==='games'?'Solo Dev':parts[1]==='system'?'System':'Art',cv:'CV',contact:'Contact'}[page]||'Page not found')} — Ahmad Fadzil`;window.scrollTo(0,0);document.getElementById('print-cv')?.addEventListener('click',()=>window.print());
   if (page === 'solo') {
     cleanup = initArtViewer(main);
-    void loadLibraryArticle(main);
-    initShuffleBagDemo(main);
-    initLootTableDemo(main);
-    initArmorDemo(main);
-    initArmorSurvivalDemo(main);
-    initGameFeelDemo(main);
-    initMatsunoArticle(main);
-    initMobaScaling(main);
+    if (isLibrary(parts[1])) library.initializeLibrary(main);
   }
-    if (page === 'home') {
+  if (page === 'home') {
     const host = document.getElementById('scene');
     try {
       const {createCubeDemo} = await import('./cube-menu.js');

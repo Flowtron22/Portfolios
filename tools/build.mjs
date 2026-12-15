@@ -1,14 +1,16 @@
 import fs from 'node:fs/promises';
 import {artworks} from '../dist/art.js';
-import {designArticles} from '../dist/design.js';
+import {libraryEntryCount as tabCount} from '../dist/library-count.js';
+import {designArticles,libraryEntryCount} from '../dist/design.js';
 import {libraryCollections} from '../dist/library-content.js';
 import {librarySamples} from '../dist/library-samples.js';
 import {fullLibrarySections} from '../dist/library-article-index.js';
 import {pandora} from '../dist/pandora.js';
 import {workMedia} from '../dist/work-media.js';
-const required=['dist/index.html','dist/style.css','dist/mobile.css','dist/app.js','dist/scene.js','dist/cube-menu.js','dist/cube-state.js','dist/assets/three.module.js','dist/assets/three.core.js','dist/assets/police-n-thief.jpg','dist/assets/combat-patrol.jpg','dist/assets/potionpendium.jpg','dist/assets/quantum-loom.jpg','dist/assets/codex-imperium.jpg','dist/assets/my-watt.jpg','dist/assets/Ahmad-Fadzil-CV.pdf','dist/assets/ahmad-fadzil.png'];
+if (tabCount !== libraryEntryCount) throw Error('Update the Design tab count in dist/library-count.js');
+const required=['dist/library-route.js','dist/assets/ahmad-fadzil.webp','dist/index.html','dist/style.css','dist/mobile.css','dist/app.js','dist/scene.js','dist/cube-menu.js','dist/cube-state.js','dist/assets/three.module.js','dist/assets/three.core.js','dist/assets/police-n-thief.jpg','dist/assets/combat-patrol.jpg','dist/assets/potionpendium.jpg','dist/assets/quantum-loom.jpg','dist/assets/codex-imperium.jpg','dist/assets/my-watt.jpg','dist/assets/Ahmad-Fadzil-CV.pdf','dist/assets/ahmad-fadzil.png'];
 required.push('dist/assets/orbit-studio.jpg');
-for (const file of ['index.html','app.js','schedule.js','delivery.js','planning.js','performance.js','workflow.js','studio.js','style.css','assets/clalt.js','assets/worlds.png']) required.push('apps/orbit/' + file);
+for (const file of ['index.html','app.js','schedule.js','delivery.js','planning.js','performance.js','workflow.js','studio.js','style.css','assets/clalt.js','assets/worlds.webp']) required.push('apps/orbit/' + file);
 for(const file of required)await fs.access(file);
 for (const {images = []} of Object.values(workMedia)) {
   for (const {file} of images) await fs.access(`dist/assets/work/${file}`);

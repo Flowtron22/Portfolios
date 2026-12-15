@@ -46,7 +46,7 @@ i{width:8px;height:8px;background:var(--c);border-radius:100%;flex:none}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .card{cursor:pointer;transition:.2s}
 .card:hover,.panel:is(button):hover{border-color:#8573c6;transform:translateY(-2px)}
-.cover{height:clamp(120px,10vw,150px);background:url(assets/worlds.png) var(--x) var(--y)/201% 303%;padding:14px}
+.cover{height:clamp(120px,10vw,150px);background:url(assets/worlds.webp) var(--x) var(--y)/201% 303%;padding:14px}
 .badge{width:max-content;font-size:13px;color:var(--c);font-weight:600;background:#0b0e18ef;border:1px solid #ffffff30;border-radius:30px;padding:5px 11px;gap:7px}
 .body{padding:19px 21px 16px}
 h2 button{font-weight:650;letter-spacing:-.025em}
@@ -502,3 +502,6 @@ form label.revisionCheck{display:flex;align-items:center;gap:8px;margin-top:14px
 .staffCard .evidenceTile small{font-size:12px}
 .finishStrip i{height:100%;border-radius:0;min-width:0}
 .sourceMix{text-align:center;font-size:12px;margin-top:8px}
+
+.officeView.preparing .loading{position:absolute;inset:0;background:#242634;z-index:20}
+.officeView.preparing>:not(.loading){visibility:hidden}

@@ -15,9 +15,10 @@ async function loadStudio(){
    urls[file]=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
   }
   const kit={}
-  for(const file of ['vendor/three/three.module.min','js/assets','js/agent','js/stage','js/scene/plan','js/scene/items','js/scene/dynamic','js/scene/deck','js/scene/shell','js/scene/backdrop','js/agentShadow','js/dispose']){
+  const modules=['vendor/three/three.module.min','js/assets','js/agent','js/stage','js/scene/plan','js/scene/items','js/scene/dynamic','js/scene/deck','js/scene/shell','js/scene/backdrop','js/agentShadow','js/dispose']
+  await Promise.all(modules.map(async file=>{
    kit[file.split('/').pop()]=await import(urls[file+'.js'])
-  }
+  }))
   await kit.assets.loadAll()
   return kit
  }finally{Object.values(urls).forEach(url=>URL.revokeObjectURL(url))}
@@ -87,7 +88,8 @@ function studio(){
  let stopped=false,release
  cleanup=()=>{stopped=true;release?.()}
  kitReady??=loadStudio()
- kitReady.then(kit=>{
+ kitReady.then(async kit=>{
+  await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
   if(!stopped)release=drawOffice(kit,host,rooms,title,shade)
  }).catch(e=>{
   console.error(e);kitReady=null
@@ -97,7 +99,9 @@ function studio(){
 function drawOffice(kit,host,rooms,title,shade){
  const T=kit['three.module.min'],view=kit.stage
  const canvas=document.createElement('canvas')
- host.replaceChildren(canvas)
+ const loading=host.querySelector('.loading')
+ host.classList.add('preparing')
+ host.append(canvas)
  const stage=view.createStage(canvas),{renderer,camera,scene}=stage
  stage.sun.shadow.mapSize.set(2048,2048)
  kit.agentShadow.setStaticShadows(true)
@@ -318,6 +322,7 @@ function drawOffice(kit,host,rooms,title,shade){
   }
   updateDisplays()
   renderer.render(scene,camera)
+  if(loading.isConnected){loading.remove();host.classList.remove('preparing')}
   for(const item of labels)position(item.el,item.pos)
   for(const a of actors){
    a.bones.head.getWorldPosition(v);v.y+=.39
@@ -340,9 +345,9 @@ function drawOffice(kit,host,rooms,title,shade){
  }
  // Pointer and wheel events can arrive faster than the display refreshes.
  // Queue one draw for all camera changes, including while paused.
- let visible=true,invalid=false,interactingUntil=0
+ let ready=false,disposed=false,visible=true,invalid=false,interactingUntil=0
  function schedule(){
-  if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(animate)
+  if(ready&&!disposed&&!frame&&visible&&!document.hidden)frame=requestAnimationFrame(animate)
  }
  function invalidate(){
   invalid=true
@@ -402,12 +407,27 @@ function drawOffice(kit,host,rooms,title,shade){
  const releaseEffects=batchOfficeEffects(T,scene,actors)
  const updateDisplays=batchDisplays(T,scene,actors)
  ray.layers.enable(1);fit();play()
+ // Let the driver link shaders without blocking input during the first draw.
+ const warmed=(async()=>{
+  await new Promise(resolve=>requestAnimationFrame(resolve))
+  if(disposed)return
+  try{
+   await renderer.compileAsync(scene,camera)
+  }catch(error){console.warn('Using normal shader initialization',error)}
+  if(disposed)return
+  ready=true
+  invalidate()
+ })()
  const observer=new ResizeObserver(()=>{if(width!==host.clientWidth||height!==host.clientHeight)fit()});observer.observe(host)
  return ()=>{
+  disposed=true
   document.removeEventListener('office-status',statusChanged)
   document.removeEventListener('studio-day',refreshDay);observer.disconnect();visibility.disconnect();dialog.removeEventListener('close',play);cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',play)
-  releaseEffects();actors.forEach(a=>a.dispose());kit.dispose.disposeTree(scene);scene.environment?.dispose()
-  planks.dispose();stage.sun.shadow.dispose();renderer.dispose();renderer.forceContextLoss()
+  // The compiler polls the WebGL context until linking finishes.
+  warmed.then(()=>{
+   releaseEffects();actors.forEach(a=>a.dispose());kit.dispose.disposeTree(scene);scene.environment?.dispose()
+   planks.dispose();stage.sun.shadow.dispose();renderer.dispose();renderer.forceContextLoss()
+  })
  }
 }
 
