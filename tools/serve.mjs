@@ -2,9 +2,13 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 const site=path.resolve('dist');
-const orbit=path.resolve('apps/threejs');
+const orbit=path.resolve('apps/orbit');
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.pdf':'application/pdf','.mp4':'video/mp4'};
-http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost');const prefix='/apps/threejs/';
+http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost');const prefix='/apps/orbit/';
+if(url.pathname==='/apps/orbit'||url.pathname==='/apps/threejs'||url.pathname.startsWith('/apps/threejs/')){
+  const suffix=url.pathname.startsWith('/apps/threejs/')?url.pathname.slice('/apps/threejs/'.length):'';
+  res.writeHead(308,{Location:prefix+suffix+url.search}).end();return;
+}
 const isOrbit=url.pathname.startsWith(prefix);
 const root=isOrbit?orbit:site;
 const pathname=isOrbit?url.pathname.slice(prefix.length-1):url.pathname;

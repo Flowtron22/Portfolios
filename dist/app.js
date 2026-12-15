@@ -122,14 +122,14 @@ function solo(section = 'art', subsection, slug) {
     art: () => `<div class="art-grid">${artCards()}</div>${artViewer()}`,
     games: () => `<div class="grid">${projects.map(card).join('')}</div>`,
     system: () => `<article class="featured system-project">
-      <a class="featured-image" href="apps/threejs/" target="_blank" rel="noopener" aria-label="Open Orbit in a new tab">
+      <a class="featured-image" href="apps/orbit/" target="_blank" rel="noopener" aria-label="Open Orbit in a new tab">
         <img src="assets/orbit-studio.jpg" width="1320" height="880" alt="Orbit studio overview showing game projects, team assignments, progress and budgets">
       </a>
       <div class="featured-copy">
         <div class="tags"><span class="tag">Producer</span><span class="tag">Interactive demo</span></div>
         <h2>Orbit</h2>
         <p>I built Orbit to track game production across multiple teams. Review budgets, spot blocked tasks and explore a 3D studio where each project has its own cubicles.</p>
-        <a class="button primary" href="apps/threejs/" target="_blank" rel="noopener">Open Orbit ↗</a>
+        <a class="button primary" href="apps/orbit/" target="_blank" rel="noopener">Open Orbit ↗</a>
       </div>
     </article>`
   };

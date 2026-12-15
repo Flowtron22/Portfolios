@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 
-const source=readFileSync(new URL('../apps/threejs/schedule.js',import.meta.url),'utf8')
+const source=readFileSync(new URL('../apps/orbit/schedule.js',import.meta.url),'utf8')
 function setup(){
  const db={activity:[],exceptions:[]}
  const p={id:0,name:'Demo',team:[0,1],state:0,start:'2026-12-01',due:'2026-12-31',tasks:[
@@ -13,9 +13,9 @@ function setup(){
  const context=vm.createContext({document:{addEventListener(){},querySelector(){return this}},setInterval(){},
   db,p,states:['On track'],people:[['A'],['B']],alert(){}})
  vm.runInContext(source,context)
- vm.runInContext(readFileSync(new URL('../apps/threejs/delivery.js',import.meta.url),'utf8'),context)
- vm.runInContext(readFileSync(new URL('../apps/threejs/planning.js',import.meta.url),'utf8'),context)
- vm.runInContext(readFileSync(new URL('../apps/threejs/performance.js',import.meta.url),'utf8'),context)
+ vm.runInContext(readFileSync(new URL('../apps/orbit/delivery.js',import.meta.url),'utf8'),context)
+ vm.runInContext(readFileSync(new URL('../apps/orbit/planning.js',import.meta.url),'utf8'),context)
+ vm.runInContext(readFileSync(new URL('../apps/orbit/performance.js',import.meta.url),'utf8'),context)
  return {db,p,...context,studioDay:vm.runInContext('studioDay',context)}
 }
 test('Midnight in Kuala Lumpur and inclusive deadlines',()=>{
