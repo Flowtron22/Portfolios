@@ -8,7 +8,7 @@ import {pandora} from '../dist/pandora.js';
 import {workMedia} from '../dist/work-media.js';
 const required=['dist/index.html','dist/style.css','dist/mobile.css','dist/app.js','dist/scene.js','dist/cube-menu.js','dist/cube-state.js','dist/assets/three.module.js','dist/assets/three.core.js','dist/assets/police-n-thief.jpg','dist/assets/combat-patrol.jpg','dist/assets/potionpendium.jpg','dist/assets/quantum-loom.jpg','dist/assets/codex-imperium.jpg','dist/assets/my-watt.jpg','dist/assets/Ahmad-Fadzil-CV.pdf','dist/assets/ahmad-fadzil.png'];
 required.push('dist/assets/orbit-studio.jpg');
-for (const file of ['index.html','app.js','workflow.js','studio.js','style.css','assets/clalt.js','assets/worlds.png']) required.push('apps/threejs/' + file);
+for (const file of ['index.html','app.js','schedule.js','delivery.js','planning.js','performance.js','workflow.js','studio.js','style.css','assets/clalt.js','assets/worlds.png']) required.push('apps/threejs/' + file);
 for(const file of required)await fs.access(file);
 for (const {images = []} of Object.values(workMedia)) {
   for (const {file} of images) await fs.access(`dist/assets/work/${file}`);

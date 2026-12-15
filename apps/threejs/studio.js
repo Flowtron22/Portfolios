@@ -2,7 +2,7 @@
 // See assets/CLALT-LICENSE.txt and assets/CREDITS.txt.
 let kitReady, officeProject=-1, officeFloor=0, officePaused=matchMedia('(prefers-reduced-motion: reduce)').matches
 const officeColors=['#9674ee','#ec855d','#48ba91','#dca642','#489bdc','#d570ab','#519caa','#afb4c8']
-const activities={Working:'#5be8b4',Pending:'#ffbe5c',Relaxing:'#c1a1ff',Lunch:'#74ceff',Walking:'#f9abce'}
+const activities={Working:'#5be8b4',Pending:'#ffbe5c',Relaxing:'#c1a1ff',Lunch:'#74ceff',Walking:'#f9abce',AL:'#9abaff',MC:'#ff91af',Leave:'#ccc'}
 async function loadStudio(){
  if(!window.officeKit)await new Promise((ok,fail)=>{
   const script=document.createElement('script')
@@ -75,7 +75,7 @@ function studio(){
  <div class="row"><select aria-label="Show project team" onchange="chooseOffice(+this.value)"><option value="-1">Whole studio · ${people.length}</option>${projects.map(p=>`<option value="${p.id}" ${p.id===officeProject?'selected':''}>${esc(p.name)} · ${p.team.length} assigned</option>`).join('')}</select>
  ${floors>1?`<select aria-label="Floor" onchange="officeFloor=+this.value;render()">${Array.from({length:floors},(_,i)=>`<option value="${i}" ${i===officeFloor?'selected':''}>Floor ${i+1}</option>`).join('')}</select>`:''}
  <button class="mode" onclick="space=false;render()">${icon('Projects')}Project cards</button></div></div>
- <div class="seatNote">${selected?'Project view shows everyone assigned to this project.':'Each employee has one desk. People can work on multiple projects.'} Bars show task progress. Team (T) shows project progress when no tasks are assigned. Activities are simulated.</div>
+ <div class="seatNote">${selected?'Project view shows everyone assigned to this project.':'Each employee has one desk. People can work on multiple projects.'} Bars show work completed. Countdowns use calendar days to the next unfinished deadline. Team (T) shows project progress when no tasks are assigned. An orange outline marks people over capacity in the next 14 days. Select a person for workload and forecasts. Activities are simulated.</div>
  <section class="room panel"><div class="row roomTools"><div class="legend"></div><div class="row controls">
  <button id="pause">${officePaused?'Play':'Pause'}</button><button id="front">Front</button><button id="top">Top</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div></div>
  <div class="officeView"><div class="loading">Preparing the studio…</div></div></section>
@@ -208,7 +208,9 @@ function drawOffice(kit,host,rooms,title,shade){
   const p=a.project
   const tag=a.label
   let description='No active project'
-  tag.textContent=a.tagName
+  a.away=attendance(a.person,day)
+  if(a.away==='Work')a.away=''
+  tag.textContent=a.tagName+(a.away?' · '+a.away:'')
   if(p){
    const info=employeeProgress(p,a.person,day)
    tag.classList.add('hasProgress')
@@ -218,9 +220,11 @@ function drawOffice(kit,host,rooms,title,shade){
     <span class="tagTrack"><span style="width:${info.percent}%"></span></span>
     <span class="tagTime">${info.team&&info.hasTasks?'Team · ':''}${info.timing}</span>
     <span class="tagShort">${info.team&&info.hasTasks?'T · ':''}${info.timing.replace(' left','').replace('Due today','Today').replace(' late','!')}</span>`
-   description=[p.name,info.summary,info.due,info.timing].join(' · ')
+   description=[p.name,info.summary,info.due,info.timing,assignmentForecast(p,a.person)].join(' · ')
   }
-  a.progressDescription=description
+  tag.classList.toggle('hotLoad',model.loads[a.person].due>model.loads[a.person].capacity)
+  if(p&&a.away)for(const line of tag.querySelectorAll('.tagTime,.tagShort'))line.textContent=a.away
+  a.progressDescription=description+' · Next 14 days · '+loadLabel(a.person)
   tagTitle(a)
  }
  function tagTitle(a){
@@ -229,16 +233,18 @@ function drawOffice(kit,host,rooms,title,shade){
  }
  let tagDay=today()
  for(const a of actors)refreshTag(a,tagDay)
- const calendarTimer=setInterval(()=>{
+ function refreshDay(){
   const current=today()
   if(current===tagDay)return
   tagDay=current
   for(const a of actors)refreshTag(a,tagDay)
- },60000)
+  tick(0);invalidate()
+ }
+ document.addEventListener('studio-day',refreshDay)
  const legend=$('.legend'),pause=$('#pause'),presets={top:$('#top'),front:$('#front')}
  let time=0,frame,last=0,width,height,drag,turn=0,next=6
  function send(a,lunch,instant){
-  if(db.pendingPeople[a.person])return
+  if(a.away||db.pendingPeople[a.person])return
   const spot=L.groups[lunch?'table':'bag'][0]
   const plan={steps:[{act:spot.act,spot:spot.name,dur:lunch?14:19}]}
   a.s.state='idle';a.activity=lunch?'Lunch':'Relaxing'
@@ -275,16 +281,16 @@ function drawOffice(kit,host,rooms,title,shade){
   }
   let dirty=false
   for(const a of actors){
-   a.update(dt,time,a.slot,L,env)
+   if(!a.away||!a.status)a.update(dt,time,a.slot,L,env)
    if(a.activity&&!a.plan&&!a.planOffer&&a.mode==='seated'){a.activity=null;a.s.state='busy'}
-   const status=db.pendingPeople[a.person]?'Pending':a.mode==='walking'?'Walking':a.mode==='leisure'?a.activity||'Relaxing':'Working'
+   const status=a.away||(db.pendingPeople[a.person]?'Pending':a.mode==='walking'?'Walking':a.mode==='leisure'?a.activity||'Relaxing':'Working')
    if(status!==a.status){
     a.status=status;dirty=true;a.label.style.setProperty('--status',activities[status])
     tagTitle(a)
     a.row.style.color=activities[status];a.row.textContent=status
    }
   }
-  if(dirty||!legend.childElementCount)legend.innerHTML=`<strong>On floor · ${actors.length}</strong>`+Object.entries(activities).map(([name,c])=>`<span><i style="background:${c}"></i>${name} ${actors.filter(a=>a.status===name).length}</span>`).join('')
+  if(dirty||!legend.childElementCount)legend.innerHTML=`<strong>On floor · ${actors.length}</strong>`+Object.entries(activities).filter(([name])=>!['AL','MC','Leave'].includes(name)||actors.some(a=>a.away===name)).map(([name,c])=>`<span><i style="background:${c}"></i>${name} ${actors.filter(a=>a.status===name).length}</span>`).join('')
   for(const fn of builder.ticks)fn(time)
  }
  const v=new T.Vector3(),ray=new T.Raycaster()
@@ -399,7 +405,7 @@ function drawOffice(kit,host,rooms,title,shade){
  const observer=new ResizeObserver(()=>{if(width!==host.clientWidth||height!==host.clientHeight)fit()});observer.observe(host)
  return ()=>{
   document.removeEventListener('office-status',statusChanged)
-  clearInterval(calendarTimer);observer.disconnect();visibility.disconnect();dialog.removeEventListener('close',play);cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',play)
+  document.removeEventListener('studio-day',refreshDay);observer.disconnect();visibility.disconnect();dialog.removeEventListener('close',play);cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',play)
   releaseEffects();actors.forEach(a=>a.dispose());kit.dispose.disposeTree(scene);scene.environment?.dispose()
   planks.dispose();stage.sun.shadow.dispose();renderer.dispose();renderer.forceContextLoss()
  }
