@@ -56,6 +56,7 @@ await fs.cp(source, output, {recursive: true, filter(file) {
   }
   return true;
 }});
+await fs.cp(new URL('../apps/threejs/', import.meta.url), path.join(output, 'apps/threejs'), {recursive: true});
 for (const [file, [name, data]] of replacedModules) {
   await fs.writeFile(path.join(output, file), `export const ${name} = ${JSON.stringify(data)};\n`, 'utf8');
 }

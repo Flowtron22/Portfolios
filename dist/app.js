@@ -95,13 +95,14 @@ function home(){return `<section class="hero"><div class="hero-copy"><div class=
 function work(){return heading('Professional work','Work & experience.','Selected contributions across studio leadership, game development and animation production.')+'<div class="page-content">'+experience.map(c=>'<article class="work-row company-work"><div><h2>'+c.company+'</h2></div><div>'+roleDetails(c.roles,workProjectCredits)+'</div></article>').join('')+'<div class="actions">'+button('#/cv','View full CV',true)+'</div></div>';}
 const isLibrary = section => section === 'library' || section === 'design';
 function solo(section = 'art', subsection, slug) {
-  const active = section === 'games' ? 'games' : isLibrary(section) ? 'library' : 'art';
+  const active = section === 'games' || section === 'system' ? section : isLibrary(section) ? 'library' : 'art';
   const pages = {
     art: {label: 'Art', title: 'Art', count: artworks.length},
     games: {label: 'Games', title: 'Solo Dev', count: projects.length, description: 'Game development R&D, playable prototypes, and interactive tools.'},
-    library: {label: 'Design', count: libraryEntryCount}
+    library: {label: 'Design', count: libraryEntryCount},
+    system: {label: 'System', title: 'System', count: 1}
   };
-  const tabs = `<nav class="solo-sections" aria-label="Solo subsections">
+  const tabs = `<nav class="solo-sections" aria-label="Project categories">
     ${Object.entries(pages).map(([key, {label, count}]) =>
       `<a href="#/solo/${key}"${active === key ? ' aria-current="page"' : ''}>${label} <span>${count}</span></a>`).join('')}
   </nav>`;
@@ -119,7 +120,18 @@ function solo(section = 'art', subsection, slug) {
   const {title, description} = pages[active];
   const content = {
     art: () => `<div class="art-grid">${artCards()}</div>${artViewer()}`,
-    games: () => `<div class="grid">${projects.map(card).join('')}</div>`
+    games: () => `<div class="grid">${projects.map(card).join('')}</div>`,
+    system: () => `<article class="featured system-project">
+      <a class="featured-image" href="apps/threejs/" target="_blank" rel="noopener" aria-label="Open Orbit in a new tab">
+        <img src="assets/orbit-studio.jpg" width="1320" height="880" alt="Orbit studio overview showing game projects, team assignments, progress and budgets">
+      </a>
+      <div class="featured-copy">
+        <div class="tags"><span class="tag">Producer</span><span class="tag">Interactive demo</span></div>
+        <h2>Orbit</h2>
+        <p>I built Orbit to track game production across multiple teams. Review budgets, spot blocked tasks and explore a 3D studio where each project has its own cubicles.</p>
+        <a class="button primary" href="apps/threejs/" target="_blank" rel="noopener">Open Orbit ↗</a>
+      </div>
+    </article>`
   };
   return `<section class="page-content solo-page">
     ${tabs}
@@ -165,7 +177,7 @@ function project(id) {
 function contact(){return `<section class="contact"><h1>Contact</h1><p>For roles, collaborations and project enquiries, contact me by email.</p><a class="contact-email" href="mailto:ahmadfadzil22@gmail.com">ahmadfadzil22@gmail.com</a><div class="contact-links"><a class="text-link" href="assets/Ahmad-Fadzil-CV.pdf" download>Download CV</a><a class="text-link" href="#/solo/games">Games</a></div></section>`;}
 function missing(){return `<section class="error"><span class="eyebrow">Page not found</span><h1>Page not found.</h1>${button('#/','Return to overview',true)}</section>`;}
 let cleanup;
-async function render(){cleanup?.();cleanup=null;const [route]=(location.hash.slice(1)||'/').split('?');const parts=route.split('/').filter(Boolean);const page=parts[0]||'home';main.innerHTML=({home,work,solo:()=>solo(parts[1],parts[2],parts[3]),cv,contact}[page]||(()=>page==='project'?project(parts[1]):missing()))();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(page==='project'?'solo':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=`${page==='home'?'Game Direction & Creative Leadership':page==='project'?(projects.find(p=>p.id===parts[1])?.name||'Project'):({work:'Work',solo:isLibrary(parts[1])?'Design':parts[1]==='games'?'Solo Dev':'Art',cv:'CV',contact:'Contact'}[page]||'Page not found')} — Ahmad Fadzil`;window.scrollTo(0,0);document.getElementById('print-cv')?.addEventListener('click',()=>window.print());
+async function render(){cleanup?.();cleanup=null;const [route]=(location.hash.slice(1)||'/').split('?');const parts=route.split('/').filter(Boolean);const page=parts[0]||'home';main.innerHTML=({home,work,solo:()=>solo(parts[1],parts[2],parts[3]),cv,contact}[page]||(()=>page==='project'?project(parts[1]):missing()))();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(page==='project'?'solo':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=`${page==='home'?'Game Direction & Creative Leadership':page==='project'?(projects.find(p=>p.id===parts[1])?.name||'Project'):({work:'Work',solo:isLibrary(parts[1])?'Design':parts[1]==='games'?'Solo Dev':parts[1]==='system'?'System':'Art',cv:'CV',contact:'Contact'}[page]||'Page not found')} — Ahmad Fadzil`;window.scrollTo(0,0);document.getElementById('print-cv')?.addEventListener('click',()=>window.print());
   if (page === 'solo') {
     cleanup = initArtViewer(main);
     void loadLibraryArticle(main);
