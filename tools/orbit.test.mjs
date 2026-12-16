@@ -16,7 +16,8 @@ function setup(){
  vm.runInContext(readFileSync(new URL('../apps/orbit/delivery.js',import.meta.url),'utf8'),context)
  vm.runInContext(readFileSync(new URL('../apps/orbit/planning.js',import.meta.url),'utf8'),context)
  vm.runInContext(readFileSync(new URL('../apps/orbit/performance.js',import.meta.url),'utf8'),context)
- return {db,p,...context,studioDay:vm.runInContext('studioDay',context)}
+ vm.runInContext(readFileSync(new URL('../apps/orbit/desk.js',import.meta.url),'utf8'),context)
+ return {db,p,...context,reviewKey:vm.runInContext('reviewKey',context),studioDay:vm.runInContext('studioDay',context)}
 }
 test('Midnight in Kuala Lumpur and inclusive deadlines',()=>{
  const s=setup()
@@ -203,4 +204,33 @@ test('Leave status expires, respects neighbouring dates and preserves studio clo
  assert.equal(attendance(0,'2026-12-16'),'Work')
  assert.equal(workdays('2026-12-18',0,'2026-12-14'),1)
  assert.equal(attendance(0,'2026-12-18'),'AL')
+})
+
+test('Producer desk resets daily and on Monday while retaining the previous handover',()=>{
+ const {reviewState,reviewKey,updateReview,previousHandover}=setup()
+ const day='2027-01-03'
+ const daily=updateReview(day)
+ daily.handover='Confirm sign-off'
+ daily.checked.push(0,1)
+ const week=updateReview(reviewKey('Weekly',day))
+ week.checked.push(0)
+ week.handover='Review carryover'
+ assert.equal(reviewKey('Weekly',day),'week-2026-12-28')
+ assert.equal(reviewState('Weekly','2027-01-01').next,1)
+ assert.equal(reviewState('Daily',day).next,2)
+ assert.equal(reviewState('Daily','2027-01-04').next,0)
+ assert.equal(reviewState('Weekly','2027-01-04').next,0)
+ assert.equal(previousHandover('2027-01-04').text,daily.handover)
+ assert.equal(previousHandover('week-2027-01-04').text,week.handover)
+})
+test('Desk and Scrum use project-specific updates and exclude leave',()=>{
+ const {p,db,scrumAttendance}=setup()
+ const date='2026-12-16'
+ db.updates=[{date,person:0,project:1},{date,person:1,project:0}]
+ db.exceptions=[{owner:1,start:date,end:date,type:'AL'}]
+ const result=scrumAttendance(p,date)
+ assert.equal(result.total,1)
+ assert.deepEqual([...result.missing],[0])
+ db.updates.push({date,person:0,project:0})
+ assert.equal(scrumAttendance(p,date).missing.length,0)
 })

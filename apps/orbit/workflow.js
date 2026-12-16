@@ -173,7 +173,7 @@ function scrum(){
  const active=sprintAt(p,day)
  if(day!==today())return dailyArchive(p,updates)
  const participants=p.team
- const shared=participants.filter(id=>updates.some(u=>u.person===id)).length
+ const {total,missing}=scrumAttendance(p,day)
  const former=updates.filter(u=>!participants.includes(u.person)&&people[u.person])
  const blockers=p.tasks.map((t,i)=>isBlocked(p,t)?`<button class="reason" onclick="task(${p.id},${i})">${esc(t.name)} · ${esc(reasons(p,t))} →</button>`:'').join('')
  $('main').innerHTML=`<div class="row title"><h1>Scrum Master</h1><div class="row">
@@ -184,14 +184,14 @@ function scrum(){
  <p>15 minutes · Check progress toward the goal, surface blockers and agree on the next day’s plan.</p>
  <a href="https://scrumguides.org/scrum-guide.html#daily-scrum" target="_blank" rel="noopener">Daily Scrum guide ↗</a></section>
  ${blockers?`<section class="obstacles"><h3>Open task blockers · live</h3>${blockers}</section>`:''}
- <div class="row title"><h2>Daily updates</h2><span>${shared} of ${participants.length} team members shared</span></div>
+ <div class="row title"><h2>Daily updates</h2><span>${total-missing.length} of ${total} scheduled members shared · ${participants.length-total} on leave</span></div>
  <div class="grid">${participants.map(person=>{
  const u=updates.find(u=>u.person==person)
  return `<article class="panel body ticket"><div class="row">${member(person)}<button class="link" onclick="checkIn(${person})">${u?'Edit update':'+ Update'}</button></div>
  ${u?`<small>${stamp(u.savedAt)}</small>${updateVersions(u)}<p><small>Progress</small>${esc(u.progress)}</p><p><small>Next day</small>${esc(u.plan)}</p>
  ${u.blocker?`<p class="reason">Blocker · ${esc(u.blocker)}</p>`:''}
  ${u.action?`<p>PM action · ${esc(u.action)}</p>`:''}
- ${u.task>=0?`<button class="link" onclick="task(${scrumId},${u.task})">${esc(u.taskName||p.tasks[u.task]?.name||'Task')} · ${u.value}% reported · ${p.tasks[u.task]?.value??'—'}% live →</button>`:''}`:`<p>${esc(people[person][1])}</p><small>Awaiting update</small>`}</article>`
+ ${u.task>=0?`<button class="link" onclick="task(${scrumId},${u.task})">${esc(u.taskName||p.tasks[u.task]?.name||'Task')} · ${u.value}% reported · ${p.tasks[u.task]?.value??'—'}% live →</button>`:''}`:`<p>${esc(people[person][1])}</p><small>${attendance(person,day)==='Work'?'Awaiting update':'On leave · No update expected'}</small>`}</article>`
  }).join('')||`<button class="link" onclick="edit(${p.id})">Assign team members →</button>`}</div>
  ${former.length?`<details class="fold"><summary>Updates from former team members (${former.length})</summary>${former.map(u=>`<article class="ticket">${member(u.person)}<p>${esc(u.progress)}</p><p>${esc(u.plan)}</p><p>${esc(u.blocker||'')}</p><p>${esc(u.action||'')}</p></article>`).join('')}</details>`:''}
 `

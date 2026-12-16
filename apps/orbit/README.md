@@ -2,6 +2,15 @@
 
 Open index.html in Chrome or Edge. Keep the assets folder next to it. No npm install, portfolio server or internet connection is needed. The folder can also be served as a static site. Moving it or changing browser, profile or hosting address can change which local data you see.
 
+## Producer desk
+
+Orbit opens on Today. The times are suggested Kuala Lumpur checkpoints. Select any step, or use Reviewed · Next to move to the next unchecked review. Reopen a step if needed. Return with Today after visiting another section. Review history preserves daily and weekly notes. Reviewing a checkpoint only updates your checklist.
+
+- Daily at 08:30, read the previous handover, check availability and choose up to three outcomes. At 09:00 open Daily Scrum for each active team. At 10:00 resolve obstacles or escalate a decision. At 14:00 verify upcoming handoffs and forecast risks. At 17:30 confirm finished work and write what tomorrow's producer needs to do first.
+- Weekly on Monday, agree on outcomes and sprint scope. On Tuesday balance capacity and leave. On Wednesday inspect deadlines and risk. On Thursday prepare costs and requests. On Friday review results, run retrospectives and leave a handover. A new weekly checklist starts on Monday.
+- Meetings records notes, decisions needed and dated follow-ups. Create a follow-up from a note or a decision to keep the link. Record outcomes as owners report back. Open actions remain visible across dates. Update project tasks separately when scope changes. No notifications are sent.
+- Management opens a live portfolio summary. Start briefing takes you through outcomes, delivery risk, funding and capacity, decisions, then owners and dates. Exit to Meetings for follow-up. Use fictional data in this browser-local version.
+
 ## Five-minute review
 
 1. Select Needs attention. The list includes At risk and Blocked projects plus projects over budget, overdue projects, and those with blocked or overdue tasks. On hold is a deliberate pause. Use Edit project to update the status, deadline and production note.

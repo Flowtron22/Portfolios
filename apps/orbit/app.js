@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s), dialog=$('dialog')
 const icons={
+ Today:'M3 4h18v16H3z M3 9h18 M10 9v11 M13 14l2 2 4-4',
  Delivery:'M3 3v18h18M7 6h7M10 11h10M14 16h5',
  'Task List':'M9 5h12M9 12h12M9 19h12M2 4l2 2 3-4M2 11l2 2 3-4M2 18l2 2 3-4',
  'Scrum Master':'M3 5h18v13H9l-6 4zM7 10h10M7 14h6',
@@ -56,8 +57,8 @@ const member=i=>`<button class="person" onclick="profile(${i})">${avatar(i)}${es
 const badge=p=>`<span class="badge c${p.state}"><i></i>${states[p.state]}</span>`
 const cover=p=>`<div class="cover" style="--x:${p.id%2*100}%;--y:${Math.floor(p.id%6/2)*50}%">${badge(p)}</div>`
 const date=p=>formatDate(p.due)
-let tab='Projects',filter=-1,query='',space=false,cleanup
-function go(name){tab=name;filter=-1;query='';space=false;render()}
+let tab='Today',filter=-1,query='',space=false,cleanup
+function go(name){tab=name;filter=-1;query='';space=false;render();window.scrollTo(0,0)}
 // The directory supplies studio headcount. Membership is unique within
 // each project and includes every task owner, even in older saved projects.
 function syncTeams(){
@@ -74,7 +75,8 @@ function render(){
  refreshForecast()
  save()
  studioClock()
- $('nav').innerHTML=['Projects','Task List','Scrum Master','Delivery','People','Budgets'].map(n=>`<button class="${tab==n?'active':''}" onclick="go('${n}')">${icon(n)}${n}${n=='Budgets'&&requests.some(r=>r.status=='Pending')?`<span class="pending">${requests.filter(r=>r.status=='Pending').length} pending</span>`:''}</button>`).join('')
+ $('nav').innerHTML=['Today','Projects','Task List','Scrum Master','Delivery','People','Budgets'].map(n=>`<button class="${tab==n?'active':''}" onclick="go('${n}')">${icon(n)}${n}${n=='Budgets'&&requests.some(r=>r.status=='Pending')?`<span class="pending">${requests.filter(r=>r.status=='Pending').length} pending</span>`:''}</button>`).join('')
+ if(tab==='Today'){cleanup?.();cleanup=null;return producerDesk()}
  if(tab==='People'){cleanup?.();cleanup=null;return teamPage()}
  if(tab==='Delivery'){cleanup?.();cleanup=null;return delivery()}
  if(tab=='Task List'||tab=='Scrum Master'){
