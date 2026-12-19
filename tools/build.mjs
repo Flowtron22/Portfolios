@@ -18,6 +18,9 @@ for (const {images = []} of Object.values(workMedia)) {
 for (const image of ['maut-preview.webp', 'maut-overhead.webp', 'maut-ruins-gameplay.webp', 'maut-camera-gameplay.webp']) {
   await fs.access(`dist/assets/${image}`);
 }
+for (const episode of ['01', '02']) {
+  for (const ext of ['mp4', 'webp']) await fs.access(`dist/assets/maut-devlog-${episode}.${ext}`);
+}
 for (const {image} of [pandora, pandora.poster, ...pandora.gallery]) {
   await fs.access(`dist/assets/${image}`);
 }

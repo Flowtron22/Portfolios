@@ -12,6 +12,11 @@ const projects=[
   intro: 'A Death Dealer hunts creatures from folklore using dark magic and the spirits they summon.',
   description: 'MAUT is an early gameplay concept exploring how spirit summoning and dark magic could shape the Death Dealer’s hunts.',
   status: 'Early concept', contribution: [],
+  videoHeading: 'Devlogs',
+  videos: [
+    {src: 'maut-devlog-01.mp4', poster: 'maut-devlog-01.webp', title: 'Devlog 01 · Forest exploration', width: 1536, height: 864},
+    {src: 'maut-devlog-02.mp4', poster: 'maut-devlog-02.webp', title: 'Devlog 02 · Combat prototype', width: 1920, height: 1080}
+  ],
   gallery: [{
     image: 'maut-overhead.webp', width: 1261, height: 862,
     alt: 'Overhead view of the Death Dealer in a misty forest clearing',
@@ -153,9 +158,9 @@ function project(id) {
       <div><h2>Overview</h2><p>${p.description}</p>${p.contribution.length ? '<h3>My contribution</h3><ul>' + p.contribution.map(item => '<li>' + item + '</li>').join('') + '</ul>' : ''}${p.poster ? projectDetails : ''}</div>
     </div>
     ${p.videos ? `<section class="project-videos" aria-labelledby="project-videos-heading">
-      <h2 id="project-videos-heading">Mechanic Test</h2>
-      <div class="project-video-grid">${p.videos.map(({src, poster, title}) => `<figure>
-        <video controls playsinline preload="none" width="1280" height="716" poster="assets/${poster}" aria-label="${title}">
+      <h2 id="project-videos-heading">${p.videoHeading || 'Mechanic Test'}</h2>
+      <div class="project-video-grid">${p.videos.map(({src, poster, title, width = 1280, height = 716}) => `<figure>
+        <video controls playsinline preload="none" width="${width}" height="${height}" poster="assets/${poster}" aria-label="${title}">
           <source src="assets/${src}" type="video/mp4">
           <a href="assets/${src}">Open ${title}</a>
         </video>
