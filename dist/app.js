@@ -185,7 +185,7 @@ async function render(){const [route]=(location.hash.slice(1)||'/').split('?');c
   }
   if (version !== routeVersion) return;
   cleanup?.();cleanup=null;
-  main.innerHTML=({home,work,solo:()=>solo(parts[1],parts[2],parts[3]),cv,contact}[page]||(()=>page==='project'?project(parts[1]):missing()))();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(page==='project'?'solo':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=`${page==='home'?'Game Direction & Creative Leadership':page==='project'?(projects.find(p=>p.id===parts[1])?.name||'Project'):({work:'Work',solo:isLibrary(parts[1])?'Design':parts[1]==='games'?'Solo Dev':parts[1]==='system'?'System':'Art',cv:'CV',contact:'Contact'}[page]||'Page not found')} — Ahmad Fadzil`;window.scrollTo(0,0);document.getElementById('print-cv')?.addEventListener('click',()=>window.print());
+  main.innerHTML=({home,work,solo:()=>solo(parts[1],parts[2],parts[3]),cv,contact}[page]||(()=>page==='project'?project(parts[1]):missing()))();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(page==='project'?'solo':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=`${page==='home'?'Game Direction & Creative Leadership':page==='project'?(projects.find(p=>p.id===parts[1])?.name||'Project'):({work:'Work',solo:isLibrary(parts[1])?'Design':parts[1]==='games'?'Solo Dev':parts[1]==='system'?'System':'Art',cv:'CV',contact:'Contact'}[page]||'Page not found')} — Ahmad Fadzil`;window.scrollTo(0,0);
   if (page === 'solo') {
     cleanup = initArtViewer(main);
     if (isLibrary(parts[1])) library.initializeLibrary(main);

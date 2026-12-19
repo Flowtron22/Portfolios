@@ -53,6 +53,8 @@ const selectedWork = [
 
 const expertise = 'Creative direction · Game and level design · Narrative and world-building · Audio direction · GDD frameworks · Live Ops · Core mechanics · Design reviews · Technical art direction · Target-platform performance benchmarks · Prototyping · Team training · Production planning · QA playtesting';
 
+const cvPdf = 'assets/Ahmad-Fadzil-CV.pdf';
+
 export function cv() {
   return `<article class="cv-document">
     <div class="page-head">
@@ -61,11 +63,12 @@ export function cv() {
     </div>
     <div class="page-content cv-layout">
       <aside class="cv-aside">
+        <img class="cv-portrait" src="assets/cv-portrait.jpg" alt="Ahmad Fadzil Bin Ahmad Nasharuddin" width="600" height="600">
         <p class="cv-contact">Selangor, Malaysia<br><a href="tel:+60169364687">+60 16-936 4687</a><br><a href="mailto:ahmadfadzil22@gmail.com">ahmadfadzil22@gmail.com</a></p>
         <p><a class="text-link" href="https://a-fadzil.vercel.app/">Portfolio</a> · <a class="text-link" href="https://www.linkedin.com/in/z341/">LinkedIn</a></p>
         <div class="actions cv-actions">
-          <a class="button primary" href="assets/Ahmad-Fadzil-CV.pdf" download>Download CV · PDF</a>
-          <button class="button" id="print-cv" type="button">Print web CV</button>
+          <a class="button primary" href="${cvPdf}" download>Download CV · PDF</a>
+          <a class="button" id="print-cv" href="${cvPdf}" target="_blank" rel="noopener">Open PDF to print</a>
         </div>
         <h2>Profile</h2>
         <p>${profile}</p>
